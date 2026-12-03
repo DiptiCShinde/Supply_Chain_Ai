@@ -1,8 +1,13 @@
-﻿
-.venv/
-
+﻿.venv/
 .env.dev
 .env.prod
-.venv/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
 data/raw/
 data/processed/
+saved_models/
+.env
