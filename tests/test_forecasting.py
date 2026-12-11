@@ -6,6 +6,7 @@ import pandas as pd
 
 from app.forecasting.baselines import evaluate_baselines
 from app.forecasting.features import FEATURE_COLS, build_features, time_split
+from app.forecasting.train_xgb import predict_quantiles, train_quantile_models
 
 SAMPLE_PATH = Path("data/sample/sales_daily_sample.csv")
 
@@ -62,3 +63,15 @@ def test_baselines_return_valid_metrics():
     ]
     assert (results["mae"] >= 0).all()
     assert (results["wape"] >= 0).all()
+
+def test_quantile_training_produces_ordered_non_negative_forecasts():
+    df = build_features(load_sample())
+    train, val, test = time_split(df, val_days=28, test_days=28)
+
+    models = train_quantile_models(train, val, n_estimators=10)
+    preds = predict_quantiles(models, test)
+
+    assert len(preds) == len(test)
+    assert (preds["p10"] >= 0).all()
+    assert (preds["p10"] <= preds["p50"]).all()
+    assert (preds["p50"] <= preds["p90"]).all()

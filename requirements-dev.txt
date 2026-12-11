@@ -6,3 +6,6 @@ numpy
 pyarrow
 matplotlib
 ipykernel
+xgboost>=2.0.0
+joblib
+shap
