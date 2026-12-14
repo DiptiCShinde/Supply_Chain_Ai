@@ -43,3 +43,11 @@ def cache_set(key: str, value, ttl: int = 300) -> None:
     except redis.RedisError as exc:
         logger.debug("Redis cache_set failed for key %s: %s", key, exc)
     _memory[key] = (time.time() + ttl, value)
+
+def cache_clear() -> None:
+    _memory.clear()
+    try:
+        if _redis:
+            _redis.flushdb()
+    except redis.RedisError as exc:
+        logger.debug("Redis cache_clear failed: %s", exc)

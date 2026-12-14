@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Supply Chain Optimizer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-light">
+  <div class="bg-warning-subtle border-bottom border-warning py-2 px-3 text-center small fw-semibold">
+    AI drafts only. Nothing is ordered automatically. Inventory and supplier data are simulated.
+  </div>
+  <div class="container py-4">
+    <h2 class="mb-3">Supply Chain Control Tower</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Active Risks</div><h3 id="kpiRisks">-</h3></div></div>
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">High Severity</div><h3 id="kpiHigh" class="text-danger">-</h3></div></div>
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">SKUs Tracked</div><h3 id="kpiSkus">-</h3></div></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Risk Queue</h5>
+            <select id="sevFilter" class="form-select form-select-sm w-auto">
+              <option value="">All Severities</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+          </div>
+          <div class="table-responsive" style="max-height: 360px;">
+            <table class="table table-sm table-hover align-middle">
+              <thead><tr><th>SKU</th><th>Store</th><th>Type</th><th>Score</th><th>Severity</th></tr></thead>
+              <tbody id="riskTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h5 id="chartTitle">Product Forecast (P10 / P50 / P90)</h5>
+          <canvas id="forecastChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let chart;
+    async function loadDashboard() {
+      const sev = document.getElementById("sevFilter").value;
+      const [skus, risks] = await Promise.all([
+        fetch("/skus?limit=500").then(r => r.json()),
+        fetch(sev ? `/risks?severity=${sev}` : "/risks").then(r => r.json())
+      ]);
+      document.getElementById("kpiSkus").textContent = skus.length;
+      document.getElementById("kpiRisks").textContent = risks.length;
+      document.getElementById("kpiHigh").textContent = risks.filter(r => r.severity === "HIGH").length;
+      const tbody = document.getElementById("riskTable");
+      tbody.innerHTML = risks.map(r => `
+        <tr style="cursor:pointer" onclick="loadForecast('${r.sku_id}', '${r.location_id}')">
+          <td><code>${r.sku_id}</code></td>
+          <td>${r.location_id}</td>
+          <td>${r.risk_type}</td>
+          <td>${r.risk_score}</td>
+          <td><span class="badge bg-${r.severity === 'HIGH' ? 'danger' : r.severity === 'MEDIUM' ? 'warning text-dark' : 'secondary'}">${r.severity}</span></td>
+        </tr>
+      `).join("");
+      if (risks.length > 0) loadForecast(risks[0].sku_id, risks[0].location_id);
+    }
+    async function loadForecast(sku, loc) {
+      const res = await fetch(`/forecasts/${sku}?location_id=${loc}`);
+      if (!res.ok) return;
+      const rows = await res.json();
+      document.getElementById("chartTitle").textContent = `${sku} (${loc}) — Forecast vs Actual`;
+      const ctx = document.getElementById("forecastChart");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: rows.map(r => r.date),
+          datasets: [
+            { label: "Actual", data: rows.map(r => r.units), borderColor: "#111", borderWidth: 2 },
+            { label: "P50", data: rows.map(r => r.p50), borderColor: "#0d6efd", borderDash: [4,4] },
+            { label: "P90", data: rows.map(r => r.p90), borderColor: "#dc3545", borderWidth: 1 },
+            { label: "P10", data: rows.map(r => r.p10), borderColor: "#6c757d", borderWidth: 1 }
+          ]
+        }
+      });
+    }
+    document.getElementById("sevFilter").addEventListener("change", loadDashboard);
+    loadDashboard();
+  </script>
+</body>
+</html>
