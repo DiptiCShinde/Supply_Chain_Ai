@@ -1,5 +1,7 @@
 """Core REST API endpoints for SKUs, inventory, forecasts, risks, and suppliers."""
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -17,13 +19,14 @@ from app.models import (
 )
 
 router = APIRouter(tags=["supply-chain"])
+DbSession = Annotated[Session, Depends(get_db)]
 
 
 @router.get("/skus")
 def list_skus(
+    db: DbSession,
     category: str | None = None,
     limit: int = Query(default=100, ge=1, le=500),
-    db: Session = Depends(get_db),
 ):
     key = f"skus:{category}:{limit}"
     if cached := cache_get(key):
@@ -47,10 +50,10 @@ def list_skus(
 
 @router.get("/inventory")
 def list_inventory(
+    db: DbSession,
     location_id: str | None = None,
     stockout_only: bool = False,
     limit: int = Query(default=100, ge=1, le=500),
-    db: Session = Depends(get_db),
 ):
     key = f"inventory:{location_id}:{stockout_only}:{limit}"
     if cached := cache_get(key):
@@ -85,8 +88,8 @@ def list_inventory(
 @router.get("/forecasts/{sku_id}")
 def get_sku_forecast(
     sku_id: str,
+    db: DbSession,
     location_id: str | None = None,
-    db: Session = Depends(get_db),
 ):
     key = f"forecast:{sku_id}:{location_id}"
     if cached := cache_get(key):
@@ -96,9 +99,7 @@ def get_sku_forecast(
         query = query.filter(Forecast.location_id == location_id)
     rows = query.order_by(Forecast.date).all()
     if not rows:
-        raise HTTPException(
-            status_code=404, detail=f"Forecast not found for {sku_id}"
-        )
+        raise HTTPException(status_code=404, detail=f"Forecast not found for {sku_id}")
     data = [
         {
             "sku_id": r.sku_id,
@@ -117,10 +118,10 @@ def get_sku_forecast(
 
 @router.get("/risks")
 def list_risks(
+    db: DbSession,
     severity: str | None = None,
     risk_type: str | None = None,
     limit: int = Query(default=100, ge=1, le=500),
-    db: Session = Depends(get_db),
 ):
     key = f"risks:{severity}:{risk_type}:{limit}"
     if cached := cache_get(key):
@@ -147,7 +148,7 @@ def list_risks(
 
 
 @router.get("/suppliers/{supplier_id}/performance")
-def get_supplier_performance(supplier_id: str, db: Session = Depends(get_db)):
+def get_supplier_performance(supplier_id: str, db: DbSession):
     key = f"supplier:{supplier_id}"
     if cached := cache_get(key):
         return cached
@@ -156,11 +157,7 @@ def get_supplier_performance(supplier_id: str, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=404, detail=f"Supplier {supplier_id} not found"
         )
-    pos = (
-        db.query(PurchaseOrder)
-        .filter(PurchaseOrder.supplier_id == supplier_id)
-        .all()
-    )
+    pos = db.query(PurchaseOrder).filter(PurchaseOrder.supplier_id == supplier_id).all()
     received = [p for p in pos if p.received_date is not None]
     late = [p for p in received if p.received_date > p.promised_date]
     overdue = [p for p in pos if p.received_date is None]
