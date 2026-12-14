@@ -1,6 +1,6 @@
 import datetime as dt
 
-from sqlalchemy import Boolean, Date, Float, Integer, String
+from sqlalchemy import JSON, Boolean, Date, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -79,3 +79,23 @@ class InjectedAnomaly(Base):
     type: Mapped[str] = mapped_column(String(32))
     start_date: Mapped[dt.date] = mapped_column(Date)
     end_date: Mapped[dt.date] = mapped_column(Date)
+
+class Forecast(Base):
+    __tablename__ = "forecasts"
+    sku_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    location_id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    date: Mapped[dt.date] = mapped_column(Date, primary_key=True)
+    units: Mapped[int] = mapped_column(Integer)
+    p10: Mapped[float] = mapped_column(Float)
+    p50: Mapped[float] = mapped_column(Float)
+    p90: Mapped[float] = mapped_column(Float)
+
+
+class RiskAlert(Base):
+    __tablename__ = "risk_alerts"
+    sku_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    location_id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    risk_type: Mapped[str] = mapped_column(String(32), primary_key=True)
+    risk_score: Mapped[float] = mapped_column(Float)
+    severity: Mapped[str] = mapped_column(String(16))
+    evidence: Mapped[dict] = mapped_column(JSON)
