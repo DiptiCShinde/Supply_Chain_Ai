@@ -2,6 +2,7 @@
 
 import csv
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -21,6 +22,8 @@ TABLES = [
     "inventory_snapshots",
     "purchase_orders",
     "injected_anomalies",
+    "forecasts",
+    "risk_alerts",
 ]
 
 
@@ -28,7 +31,11 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     for col in df.select_dtypes("datetime64").columns:
         as_date = df[col].dt.date
         df[col] = as_date.where(df[col].notna(), None)
+    for col in df.select_dtypes("object").columns:
+        if df[col].apply(lambda x: isinstance(x, dict)).any():
+            df[col] = df[col].apply(lambda x: json.dumps(x) if isinstance(x, dict) else x)
     return df
+    
 
 
 def copy_table(name: str, df: pd.DataFrame) -> None:
@@ -61,6 +68,10 @@ def main():
     engine.dispose()
 
     for name in TABLES:
+        path = PROC / f"{name}.parquet"
+        if not path.exists():
+            print(f"skipping {name} (not found)")
+            continue
         df = prepare(pd.read_parquet(PROC / f"{name}.parquet"))
         copy_table(name, df)
         print(f"loaded {name}: {len(df)} rows")
