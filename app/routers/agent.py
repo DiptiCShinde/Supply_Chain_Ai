@@ -59,7 +59,7 @@ def create_agent_draft(
 
 
 @router.get("/recommendations")
-def list_recommendations(status: str | None = None, db: Session = Depends(get_db)):
+def list_recommendations(status: str | None = None, db: Session = DB_DEP):
     q = db.query(Recommendation)
     if status:
         q = q.filter(Recommendation.status == status.upper())

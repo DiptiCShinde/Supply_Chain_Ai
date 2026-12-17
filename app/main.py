@@ -4,10 +4,12 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
 from app.config import settings
+from app.routers.agent import router as agent_router
 from app.routers.supply_chain import router as supply_chain_router
 
 app = FastAPI(title="AI Supply Chain Optimizer")
 app.include_router(supply_chain_router)
+app.include_router(agent_router)
 
 DASHBOARD_HTML = Path("app/static/index.html")
 
