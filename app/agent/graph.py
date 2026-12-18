@@ -22,6 +22,7 @@ from app.agent.tools import (
 )
 from app.config import settings
 from app.models import AuditLog, Recommendation
+from app.rag.retriever import search_docs
 
 logger = logging.getLogger(__name__)
 
@@ -42,11 +43,15 @@ def run_recommendation_graph(
     """Execute the LangGraph workflow and persist a PENDING_APPROVAL draft."""
 
     def gather_evidence(state: AgentState) -> AgentState:
+        risks = get_risk_evidence(db, state["sku_id"], state["location_id"])
+        risk_hint = risks[0]["risk_type"] if risks else "reorder safety stock MOQ"
+        docs = search_docs(db, f"{state['sku_id']} {risk_hint} supplier policy", top_k=3)
         ev = {
             "inventory": get_inventory_snapshot(db, state["sku_id"], state["location_id"]),
             "forecast": get_forecast_summary(db, state["sku_id"], state["location_id"]),
             "supplier": get_supplier_stats(db, state["sku_id"]),
-            "risks": get_risk_evidence(db, state["sku_id"], state["location_id"]),
+            "risks": risks,
+            "policy_docs": docs,
             "sanitized_note": sanitize_untrusted_text(state.get("note", "")),
         }
         return {"evidence": ev}

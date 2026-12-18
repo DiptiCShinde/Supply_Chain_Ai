@@ -75,3 +75,17 @@ def test_prompt_injection_and_grounding_guardrails():
     )
     ok, _ = validate_grounding(bad_draft, {"inventory": {"on_hand": 2}})
     assert ok is False
+
+from app.rag.retriever import index_knowledge_base, search_docs
+
+
+def test_rag_search_returns_citations():
+    setup_test_db()
+    from tests.test_api import TestingSession
+    db = TestingSession()
+    count = index_knowledge_base(db)
+    assert count >= 6
+    results = search_docs(db, "maximum order quantity MOQ approval", top_k=3)
+    assert len(results) > 0
+    assert any(r["source_file"] == "procurement_policy.md" for r in results)
+    db.close()
