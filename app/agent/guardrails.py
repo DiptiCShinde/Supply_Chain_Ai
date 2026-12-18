@@ -65,6 +65,9 @@ def build_template_fallback(sku_id: str, evidence: dict) -> AgentDraftSchema:
     inv = evidence["inventory"]
     fc = evidence["forecast"]
     sup = evidence["supplier"]
+    citations = sorted(
+        {d["source_file"] for d in evidence.get("policy_docs", []) if "source_file" in d}
+    )
 
     moq = max(1, int(sup.get("moq", 10)))
     lead = max(1, int(sup.get("avg_lead_days", 7)))
@@ -89,5 +92,5 @@ def build_template_fallback(sku_id: str, evidence: dict) -> AgentDraftSchema:
         supplier_id=sup.get("supplier_id", "SUP_01"),
         recommended_qty=qty,
         reason=reason,
-        citations=[],
+        citations=citations,
     )
