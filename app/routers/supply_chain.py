@@ -10,16 +10,19 @@ from app.auth import require_api_key
 from app.cache import cache_clear, cache_get, cache_set
 from app.db import get_db
 from app.models import (
+    AuditLog,
     Forecast,
     InventorySnapshot,
     Product,
     PurchaseOrder,
+    Recommendation,
     RiskAlert,
     Supplier,
 )
 
+DB_DEP=Depends(get_db)
 router = APIRouter(tags=["supply-chain"])
-DbSession = Annotated[Session, Depends(get_db)]
+DbSession = Annotated[Session, DB_DEP]
 
 
 @router.get("/skus")
@@ -181,3 +184,15 @@ def get_supplier_performance(supplier_id: str, db: DbSession):
 def clear_api_cache(_: str = Depends(require_api_key)):
     cache_clear()
     return {"status": "cleared"}
+
+@router.get("/dashboard/summary")
+def dashboard_summary(db: Session = DB_DEP):
+    return {
+        "total_skus": db.query(Product).count(),
+        "total_risks": db.query(RiskAlert).count(),
+        "high_risks": db.query(RiskAlert).filter(RiskAlert.severity == "HIGH").count(),
+        "pending_approvals": db.query(Recommendation)
+        .filter(Recommendation.status == "PENDING_APPROVAL")
+        .count(),
+        "audit_events": db.query(AuditLog).count(),
+    }
