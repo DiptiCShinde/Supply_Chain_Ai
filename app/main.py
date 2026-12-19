@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.routers.agent import router as agent_router
@@ -13,6 +14,8 @@ app.include_router(agent_router)
 
 DASHBOARD_HTML = Path("app/static/index.html")
 
+if Path("docs/images").exists():
+    app.mount("/images", StaticFiles(directory="docs/images"), name="images")
 
 @app.get("/")
 def dashboard():

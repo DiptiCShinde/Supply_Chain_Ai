@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Supply Chain Optimizer</title>
+  <title>Supply Chain AI — Control Tower</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
@@ -11,71 +11,224 @@
   <div class="bg-warning-subtle border-bottom border-warning py-2 px-3 text-center small fw-semibold">
     AI drafts only. Nothing is ordered automatically. Inventory and supplier data are simulated.
   </div>
+
+  <nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand fw-bold">Supply Chain AI Optimizer</span>
+    <span class="text-light small">Human-in-the-Loop Control Tower</span>
+  </nav>
+
   <div class="container py-4">
-    <h2 class="mb-3">Supply Chain Control Tower</h2>
-    <div class="row g-3 mb-4">
-      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Active Risks</div><h3 id="kpiRisks">-</h3></div></div>
-      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">High Severity</div><h3 id="kpiHigh" class="text-danger">-</h3></div></div>
-      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">SKUs Tracked</div><h3 id="kpiSkus">-</h3></div></div>
-    </div>
-    <div class="row g-4">
-      <div class="col-lg-6">
-        <div class="card p-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0">Risk Queue</h5>
-            <select id="sevFilter" class="form-select form-select-sm w-auto">
-              <option value="">All Severities</option>
-              <option value="HIGH">HIGH</option>
-              <option value="MEDIUM">MEDIUM</option>
-            </select>
+    <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-about" type="button">About Project</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button">Overview</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-risks" type="button">Risks &amp; What-If</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-product" type="button">Product Detail</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-approvals" type="button">Approval Queue</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-model" type="button">Model &amp; Impact</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- 1. ABOUT PROJECT (Portfolio Showcase Tab) -->
+      <div class="tab-pane fade show active" id="tab-about">
+        <div class="card p-4 shadow-sm mb-3">
+          <h3>AI Supply Chain &amp; Inventory Optimization System</h3>
+          <p class="text-muted mb-3">
+            An end-to-end Agentic AI control tower that monitors retail inventory, forecasts demand uncertainty,
+            flags operational risks, and drafts policy-grounded reorder recommendations for human approval.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100 bg-white">
+                <h6 class="fw-bold text-primary">Problem Statement</h6>
+                <p class="small mb-0">
+                  Retailers lose revenue from sudden <strong>stockouts</strong> and tie up working capital in
+                  <strong>overstock</strong>, while supplier outages and ordering mistakes disrupt replenishment.
+                  Manual spreadsheets cannot track daily SKU-level risks or justify procurement decisions with
+                  real-time demand forecasts and supplier policies.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100 bg-white">
+                <h6 class="fw-bold text-success">What This Web App Does</h6>
+                <ul class="small mb-0">
+                  <li><strong>Forecasts Demand:</strong> Global XGBoost quantile bands (<code>P10 / P50 / P90</code>) trained on Walmart M5 retail demand.</li>
+                  <li><strong>Detects Risks:</strong> Scores stockouts, overstock, late suppliers, and 5% injected anomalies with numeric evidence.</li>
+                  <li><strong>Guarded AI Copilot:</strong> LangGraph agent reads verified DB tools + <code>pgvector</code> RAG policies, caps quantities, and drafts to a <code>PENDING_APPROVAL</code> queue.</li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div class="table-responsive" style="max-height: 360px;">
+          <hr class="my-3" />
+          <h6 class="fw-bold">Tech Stack</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-dark">Python &amp; FastAPI</span>
+            <span class="badge bg-primary">Neon PostgreSQL + pgvector</span>
+            <span class="badge bg-danger">Upstash Redis Cache</span>
+            <span class="badge bg-success">XGBoost Quantiles + SHAP</span>
+            <span class="badge bg-info text-dark">LangGraph + RAG</span>
+            <span class="badge bg-secondary">Render PaaS + GitHub CI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. OVERVIEW -->
+      <div class="tab-pane fade" id="tab-overview">
+        <div class="row g-3 mb-4">
+          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">SKUs Tracked</div><h3 id="kpiSkus">-</h3></div></div>
+          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Active Risks</div><h3 id="kpiRisks">-</h3></div></div>
+          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">High Severity</div><h3 id="kpiHigh" class="text-danger">-</h3></div></div>
+          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Pending Approvals</div><h3 id="kpiPending" class="text-primary">-</h3></div></div>
+        </div>
+        <div class="card p-3">
+          <h5>Quick Navigation</h5>
+          <p class="small text-muted mb-0">
+            Inspect flagged SKUs in <strong>Risks &amp; What-If</strong>, click any SKU to view its forecast band in
+            <strong>Product Detail</strong>, and review AI-drafted purchase orders in <strong>Approval Queue</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. RISKS & WHAT-IF -->
+      <div class="tab-pane fade" id="tab-risks">
+        <div class="card p-3 mb-3">
+          <div class="row align-items-center g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold mb-1">
+                What-If Simulator: Supplier Lead-Time Stress (<span id="leadPctLabel">+0%</span>)
+              </label>
+              <input type="range" class="form-range" id="leadSlider" min="0" max="50" step="10" value="0" />
+            </div>
+            <div class="col-md-3">
+              <select id="sevFilter" class="form-select form-select-sm">
+                <option value="">All Severities</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select id="typeFilter" class="form-select form-select-sm">
+                <option value="">All Risk Types</option>
+                <option value="STOCKOUT">STOCKOUT</option>
+                <option value="OVERSTOCK">OVERSTOCK</option>
+                <option value="SUPPLIER_RISK">SUPPLIER_RISK</option>
+                <option value="OVER_ORDER">OVER_ORDER</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3">
+          <div class="table-responsive" style="max-height: 420px;">
             <table class="table table-sm table-hover align-middle">
-              <thead><tr><th>SKU</th><th>Store</th><th>Type</th><th>Score</th><th>Severity</th></tr></thead>
+              <thead>
+                <tr><th>SKU</th><th>Store</th><th>Type</th><th>Base Score</th><th>Stressed Score</th><th>Severity</th><th>Action</th></tr>
+              </thead>
               <tbody id="riskTable"></tbody>
             </table>
           </div>
         </div>
       </div>
-      <div class="col-lg-6">
-        <div class="card p-3">
-          <h5 id="chartTitle">Product Forecast (P10 / P50 / P90)</h5>
-          <canvas id="forecastChart" height="220"></canvas>
+
+      <!-- 4. PRODUCT DETAIL -->
+      <div class="tab-pane fade" id="tab-product">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 id="chartTitle" class="mb-0">Select a SKU from the Risks tab</h5>
+            <div class="d-flex gap-2">
+              <input id="apiKeyInput" type="password" class="form-control form-control-sm" placeholder="X-API-Key (for writes)" style="width:180px;" />
+              <button id="draftBtn" class="btn btn-sm btn-primary" disabled>Draft AI Recommendation</button>
+            </div>
+          </div>
+          <canvas id="forecastChart" height="110" class="mt-3"></canvas>
+        </div>
+      </div>
+
+      <!-- 5. APPROVAL QUEUE -->
+      <div class="tab-pane fade" id="tab-approvals">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Human Approval Queue</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadApprovals()">Refresh</button>
+          </div>
+          <div id="approvalList" class="vstack gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 6. MODEL & IMPACT -->
+      <div class="tab-pane fade" id="tab-model">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card p-3 h-100">
+              <h5>Model &amp; Safety Architecture</h5>
+              <ul class="small">
+                <li><strong>Features:</strong> Past-only lags (1, 7, 14, 28) &amp; shifted rolling averages (7, 28).</li>
+                <li><strong>Split:</strong> Chronological train / 28-day validation / 28-day test with automated leak tests.</li>
+                <li><strong>Model:</strong> Global XGBoost quantile regressors (<code>P10</code>, <code>P50</code>, <code>P90</code>).</li>
+                <li><strong>Guardrails:</strong> Read-only agent tools, RAG citations, qty cap (&le; 500), and prompt-injection tests.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card p-3 h-100">
+              <h5>Global Feature Importance (SHAP)</h5>
+              <img src="/images/06_shap_importance.png" alt="SHAP Feature Importance" class="img-fluid rounded border" onerror="this.alt='Run train_forecast.py to generate SHAP chart';" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    let chart;
-    async function loadDashboard() {
+    let chart, selectedSku = null, selectedLoc = null;
+
+    async function refreshSummary() {
+      const s = await fetch("/dashboard/summary").then(r => r.json());
+      document.getElementById("kpiSkus").textContent = s.total_skus;
+      document.getElementById("kpiRisks").textContent = s.total_risks;
+      document.getElementById("kpiHigh").textContent = s.high_risks;
+      document.getElementById("kpiPending").textContent = s.pending_approvals;
+    }
+
+    async function loadRisks() {
       const sev = document.getElementById("sevFilter").value;
-      const [skus, risks] = await Promise.all([
-        fetch("/skus?limit=500").then(r => r.json()),
-        fetch(sev ? `/risks?severity=${sev}` : "/risks").then(r => r.json())
-      ]);
-      document.getElementById("kpiSkus").textContent = skus.length;
-      document.getElementById("kpiRisks").textContent = risks.length;
-      document.getElementById("kpiHigh").textContent = risks.filter(r => r.severity === "HIGH").length;
-      const tbody = document.getElementById("riskTable");
-      tbody.innerHTML = risks.map(r => `
-        <tr style="cursor:pointer" onclick="loadForecast('${r.sku_id}', '${r.location_id}')">
+      const typ = document.getElementById("typeFilter").value;
+      const pct = Number(document.getElementById("leadSlider").value);
+      document.getElementById("leadPctLabel").textContent = `+${pct}%`;
+
+      const params = new URLSearchParams();
+      if (sev) params.set("severity", sev);
+      if (typ) params.set("risk_type", typ);
+      const risks = await fetch(`/risks?${params}`).then(r => r.json());
+
+      document.getElementById("riskTable").innerHTML = risks.map(r => {
+        const stressed = Math.min(100, (r.risk_score * (1 + pct / 100)).toFixed(1));
+        return `<tr>
           <td><code>${r.sku_id}</code></td>
           <td>${r.location_id}</td>
           <td>${r.risk_type}</td>
           <td>${r.risk_score}</td>
+          <td class="fw-semibold">${stressed}</td>
           <td><span class="badge bg-${r.severity === 'HIGH' ? 'danger' : r.severity === 'MEDIUM' ? 'warning text-dark' : 'secondary'}">${r.severity}</span></td>
-        </tr>
-      `).join("");
-      if (risks.length > 0) loadForecast(risks[0].sku_id, risks[0].location_id);
+          <td><button class="btn btn-sm btn-outline-primary" onclick="inspectSku('${r.sku_id}','${r.location_id}')">Inspect</button></td>
+        </tr>`;
+      }).join("");
     }
-    async function loadForecast(sku, loc) {
+
+    async function inspectSku(sku, loc) {
+      selectedSku = sku; selectedLoc = loc;
+      document.getElementById("draftBtn").disabled = false;
+      new bootstrap.Tab(document.querySelector('[data-bs-target="#tab-product"]')).show();
+
       const res = await fetch(`/forecasts/${sku}?location_id=${loc}`);
       if (!res.ok) return;
       const rows = await res.json();
-      document.getElementById("chartTitle").textContent = `${sku} (${loc}) — Forecast vs Actual`;
-      const ctx = document.getElementById("forecastChart");
+      document.getElementById("chartTitle").textContent = `${sku} (${loc}) — Forecast Band vs Actual`;
+
       if (chart) chart.destroy();
-      chart = new Chart(ctx, {
+      chart = new Chart(document.getElementById("forecastChart"), {
         type: "line",
         data: {
           labels: rows.map(r => r.date),
@@ -88,8 +241,62 @@
         }
       });
     }
-    document.getElementById("sevFilter").addEventListener("change", loadDashboard);
-    loadDashboard();
+
+    async function draftRecommendation() {
+      const key = document.getElementById("apiKeyInput").value || "dev-key";
+      const res = await fetch("/agent/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-API-Key": key },
+        body: JSON.stringify({ sku_id: selectedSku, location_id: selectedLoc })
+      });
+      if (!res.ok) { alert("Draft failed: check X-API-Key"); return; }
+      await loadApprovals();
+      await refreshSummary();
+      new bootstrap.Tab(document.querySelector('[data-bs-target="#tab-approvals"]')).show();
+    }
+
+    async function reviewRec(recId, action) {
+      const key = document.getElementById("apiKeyInput").value || "dev-key";
+      await fetch(`/recommendations/${recId}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-API-Key": key },
+        body: JSON.stringify({ reviewer: "manager" })
+      });
+      await loadApprovals();
+      await refreshSummary();
+    }
+
+    async function loadApprovals() {
+      const recs = await fetch("/recommendations").then(r => r.json());
+      const box = document.getElementById("approvalList");
+      if (recs.length === 0) {
+        box.innerHTML = `<div class="text-muted small">No AI drafts yet. Inspect a SKU in Product Detail and click Draft AI Recommendation.</div>`;
+        return;
+      }
+      box.innerHTML = recs.map(r => `
+        <div class="border rounded p-3 bg-white">
+          <div class="d-flex justify-content-between">
+            <strong>#${r.rec_id} ${r.sku_id} (${r.location_id}) — ${r.action_type} ${r.recommended_qty} units (${r.supplier_id})</strong>
+            <span class="badge bg-${r.status === 'APPROVED' ? 'success' : r.status === 'REJECTED' ? 'danger' : 'warning text-dark'}">${r.status}</span>
+          </div>
+          <p class="small my-2">${r.reason}</p>
+          <div class="small text-muted mb-2">Citations: ${(r.citations || []).join(", ") || "None"}</div>
+          ${r.status === "PENDING_APPROVAL" ? `
+            <button class="btn btn-sm btn-success me-1" onclick="reviewRec(${r.rec_id}, 'approve')">Approve</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="reviewRec(${r.rec_id}, 'reject')">Reject</button>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("leadSlider").addEventListener("input", loadRisks);
+    document.getElementById("sevFilter").addEventListener("change", loadRisks);
+    document.getElementById("typeFilter").addEventListener("change", loadRisks);
+    document.getElementById("draftBtn").addEventListener("click", draftRecommendation);
+
+    refreshSummary();
+    loadRisks();
+    loadApprovals();
   </script>
 </body>
 </html>
