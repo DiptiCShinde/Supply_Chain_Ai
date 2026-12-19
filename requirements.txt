@@ -1,4 +1,5 @@
 fastapi
+numpy
 uvicorn[standard]
 pydantic-settings
 sqlalchemy
