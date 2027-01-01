@@ -89,3 +89,32 @@ def test_rag_search_returns_citations():
     assert len(results) > 0
     assert any(r["source_file"] == "procurement_policy.md" for r in results)
     db.close()
+
+def test_agent_chat_returns_sku_and_policy_answers():
+    setup_test_db()
+    settings.mock_llm = True
+
+    from app.db import get_db
+    from app.main import app
+
+    db_gen = app.dependency_overrides[get_db]()
+    db = next(db_gen)
+    try:
+        index_knowledge_base(db)
+    finally:
+        db.close()
+
+    res_sku = client.post(
+        "/agent/chat",
+        json={"query": "Check stock and risks for SKU_1", "location_id": "CA_1"},
+    )
+    assert res_sku.status_code == 200
+    assert res_sku.json()["sku_id"] == "SKU_1"
+    assert "STOCKOUT" in res_sku.json()["answer"]
+
+    res_pol = client.post(
+        "/agent/chat",
+        json={"query": "What is the max days of cover for FOODS?", "location_id": "CA_1"},
+    )
+    assert res_pol.status_code == 200
+    assert len(res_pol.json()["citations"]) > 0
