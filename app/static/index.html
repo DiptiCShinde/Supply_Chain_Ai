@@ -6,6 +6,11 @@
   <title>Supply Chain AI — Control Tower</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .nav-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+    .nav-tabs .nav-link { white-space: nowrap; }
+    select.form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+  </style>
 </head>
 <body class="bg-light">
   <div class="bg-warning-subtle border-bottom border-warning py-2 px-3 text-center small fw-semibold">
@@ -17,34 +22,40 @@
     <span class="text-light small">Human-in-the-Loop Control Tower</span>
   </nav>
 
-  <div class="container py-4">
+  <div class="container-xl py-4">
     <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
       <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-about" type="button">About Project</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button">Overview</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-risks" type="button">Risks &amp; What-If</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-product" type="button">Product Detail</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-chat" type="button">AI Product Chat</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-approvals" type="button">Approval Queue</button></li>
       <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-model" type="button">Model &amp; Impact</button></li>
     </ul>
 
     <div class="tab-content">
-      <!-- 1. ABOUT PROJECT (Portfolio Showcase Tab) -->
+      <!-- 1. ABOUT PROJECT -->
       <div class="tab-pane fade show active" id="tab-about">
         <div class="card p-4 shadow-sm mb-3">
-          <h3>AI Supply Chain &amp; Inventory Optimization System</h3>
-          <p class="text-muted mb-3">
-            An end-to-end Agentic AI control tower that monitors retail inventory, forecasts demand uncertainty,
-            flags operational risks, and drafts policy-grounded reorder recommendations for human approval.
-          </p>
-          <div class="row g-3">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <h3 class="mb-1">AI Supply Chain &amp; Inventory Optimization System</h3>
+              <p class="text-muted mb-0">
+                An end-to-end Agentic AI control tower monitoring retail inventory, forecasting demand uncertainty,
+                flagging operational risks, and drafting policy-grounded reorder actions for human approval.
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="switchTab('#tab-overview')">Open Live Dashboard &rarr;</button>
+          </div>
+          <div class="row g-3 mt-1">
             <div class="col-md-6">
               <div class="border rounded p-3 h-100 bg-white">
                 <h6 class="fw-bold text-primary">Problem Statement</h6>
                 <p class="small mb-0">
                   Retailers lose revenue from sudden <strong>stockouts</strong> and tie up working capital in
-                  <strong>overstock</strong>, while supplier outages and ordering mistakes disrupt replenishment.
+                  <strong>overstock</strong>, while supplier delays and ordering mistakes disrupt replenishment.
                   Manual spreadsheets cannot track daily SKU-level risks or justify procurement decisions with
-                  real-time demand forecasts and supplier policies.
+                  demand forecasts and company policies.
                 </p>
               </div>
             </div>
@@ -54,7 +65,7 @@
                 <ul class="small mb-0">
                   <li><strong>Forecasts Demand:</strong> Global XGBoost quantile bands (<code>P10 / P50 / P90</code>) trained on Walmart M5 retail demand.</li>
                   <li><strong>Detects Risks:</strong> Scores stockouts, overstock, late suppliers, and 5% injected anomalies with numeric evidence.</li>
-                  <li><strong>Guarded AI Copilot:</strong> LangGraph agent reads verified DB tools + <code>pgvector</code> RAG policies, caps quantities, and drafts to a <code>PENDING_APPROVAL</code> queue.</li>
+                  <li><strong>Guarded AI Copilot:</strong> Read-only <strong>AI Product Chat</strong> + LangGraph agent using <code>pgvector</code> RAG policies &amp; <code>PENDING_APPROVAL</code> queue.</li>
                 </ul>
               </div>
             </div>
@@ -75,35 +86,47 @@
       <!-- 2. OVERVIEW -->
       <div class="tab-pane fade" id="tab-overview">
         <div class="row g-3 mb-4">
-          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">SKUs Tracked</div><h3 id="kpiSkus">-</h3></div></div>
-          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Active Risks</div><h3 id="kpiRisks">-</h3></div></div>
-          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">High Severity</div><h3 id="kpiHigh" class="text-danger">-</h3></div></div>
-          <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Pending Approvals</div><h3 id="kpiPending" class="text-primary">-</h3></div></div>
+          <div class="col-6 col-md-3"><div class="card p-3 shadow-sm"><div class="text-muted small">SKUs Tracked</div><h3 id="kpiSkus" class="mb-0">-</h3></div></div>
+          <div class="col-6 col-md-3"><div class="card p-3 shadow-sm"><div class="text-muted small">Active Risks</div><h3 id="kpiRisks" class="mb-0">-</h3></div></div>
+          <div class="col-6 col-md-3"><div class="card p-3 shadow-sm"><div class="text-muted small">High Severity</div><h3 id="kpiHigh" class="text-danger mb-0">-</h3></div></div>
+          <div class="col-6 col-md-3"><div class="card p-3 shadow-sm"><div class="text-muted small">Pending Approvals</div><h3 id="kpiPending" class="text-primary mb-0">-</h3></div></div>
         </div>
-        <div class="card p-3">
-          <h5>Quick Navigation</h5>
-          <p class="small text-muted mb-0">
-            Inspect flagged SKUs in <strong>Risks &amp; What-If</strong>, click any SKU to view its forecast band in
-            <strong>Product Detail</strong>, and review AI-drafted purchase orders in <strong>Approval Queue</strong>.
-          </p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card p-3 shadow-sm h-100">
+              <h6 class="fw-bold">Active Risks by Type</h6>
+              <canvas id="typeChart" height="170"></canvas>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card p-3 shadow-sm h-100">
+              <h6 class="fw-bold">Active Risks by Severity</h6>
+              <canvas id="sevChart" height="170"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- 3. RISKS & WHAT-IF -->
       <div class="tab-pane fade" id="tab-risks">
-        <div class="card p-3 mb-3">
+        <div class="card p-3 mb-3 shadow-sm">
           <div class="row align-items-center g-3">
-            <div class="col-md-6">
-              <label class="form-label fw-semibold mb-1">
-                What-If Simulator: Supplier Lead-Time Stress (<span id="leadPctLabel">+0%</span>)
+            <div class="col-md-4">
+              <label class="form-label fw-semibold mb-1 small">
+                What-If: Supplier Lead-Time Stress (<span id="leadPctLabel">+0%</span>)
               </label>
               <input type="range" class="form-range" id="leadSlider" min="0" max="50" step="10" value="0" />
+              <div class="form-text mt-0" style="font-size: 0.75rem;">Applies to STOCKOUT &amp; SUPPLIER_RISK only.</div>
             </div>
             <div class="col-md-3">
+              <input id="skuSearch" type="text" class="form-control form-control-sm" placeholder="Search SKU (e.g. FOODS_2_150)" />
+            </div>
+            <div class="col-md-2">
               <select id="sevFilter" class="form-select form-select-sm">
                 <option value="">All Severities</option>
                 <option value="HIGH">HIGH</option>
                 <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
               </select>
             </div>
             <div class="col-md-3">
@@ -118,10 +141,13 @@
           </div>
         </div>
 
-        <div class="card p-3">
-          <div class="table-responsive" style="max-height: 420px;">
-            <table class="table table-sm table-hover align-middle">
-              <thead>
+        <div class="card p-3 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted" id="riskCountLabel">Loading risks...</span>
+          </div>
+          <div class="table-responsive" style="max-height: 430px;">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light sticky-top">
                 <tr><th>SKU</th><th>Store</th><th>Type</th><th>Base Score</th><th>Stressed Score</th><th>Severity</th><th>Action</th></tr>
               </thead>
               <tbody id="riskTable"></tbody>
@@ -132,22 +158,56 @@
 
       <!-- 4. PRODUCT DETAIL -->
       <div class="tab-pane fade" id="tab-product">
-        <div class="card p-3 mb-3">
+        <div class="card p-3 mb-3 shadow-sm">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 id="chartTitle" class="mb-0">Select a SKU from the Risks tab</h5>
-            <div class="d-flex gap-2">
-              <input id="apiKeyInput" type="password" class="form-control form-control-sm" placeholder="X-API-Key (for writes)" style="width:180px;" />
+            <h5 id="chartTitle" class="mb-0">Select a SKU below or from Risks</h5>
+            <div class="d-flex flex-wrap gap-2">
+              <select id="skuPicker" class="form-select form-select-sm" style="width: 170px;"></select>
+              <select id="locPicker" class="form-select form-select-sm" style="width: 90px;">
+                <option value="CA_1">CA_1</option>
+                <option value="CA_2">CA_2</option>
+              </select>
+              <input id="apiKeyInput" type="password" class="form-control form-control-sm" placeholder="X-API-Key (for writes)" style="width:170px;" />
               <button id="draftBtn" class="btn btn-sm btn-primary" disabled>Draft AI Recommendation</button>
             </div>
           </div>
-          <canvas id="forecastChart" height="110" class="mt-3"></canvas>
+          <div id="chartStatus" class="small text-muted mt-2"></div>
+          <canvas id="forecastChart" height="105" class="mt-2"></canvas>
+        </div>
+        <div class="card p-3 shadow-sm">
+          <h6 class="fw-bold mb-2">Risk &amp; Warehouse Evidence</h6>
+          <div id="evidenceBox" class="row g-2 small text-muted">Select a SKU to inspect its numerical evidence.</div>
         </div>
       </div>
 
-      <!-- 5. APPROVAL QUEUE -->
+      <!-- 5. AI PRODUCT CHAT -->
+      <div class="tab-pane fade" id="tab-chat">
+        <div class="card p-3 shadow-sm">
+          <h5>AI Supply Chain Copilot (Read-Only)</h5>
+          <p class="small text-muted mb-2">
+            Ask about any SKU or procurement policy. No API key needed for read-only Q&amp;A.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button class="btn btn-sm btn-outline-secondary" onclick="quickAsk('Tell me about FOODS_2_150')">Tell me about FOODS_2_150</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="quickAsk('When do we switch suppliers?')">When do we switch suppliers?</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="quickAsk('What is the max days of cover for FOODS?')">FOODS days-of-cover policy</button>
+          </div>
+          <div id="chatBox" class="border rounded bg-white p-3 mb-3" style="height: 280px; overflow-y: auto;"></div>
+          <div class="input-group">
+            <select id="chatLoc" class="form-select" style="max-width: 100px;">
+              <option value="CA_1">CA_1</option>
+              <option value="CA_2">CA_2</option>
+            </select>
+            <input id="chatInput" type="text" class="form-control" placeholder="Type a SKU ID or supply-chain question..." />
+            <button class="btn btn-primary" id="chatSendBtn" onclick="sendChat()">Ask AI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. APPROVAL QUEUE -->
       <div class="tab-pane fade" id="tab-approvals">
-        <div class="card p-3 mb-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="card p-3 mb-3 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="mb-0">Human Approval Queue</h5>
             <button class="btn btn-sm btn-outline-secondary" onclick="loadApprovals()">Refresh</button>
           </div>
@@ -155,24 +215,25 @@
         </div>
       </div>
 
-      <!-- 6. MODEL & IMPACT -->
+      <!-- 7. MODEL & IMPACT -->
       <div class="tab-pane fade" id="tab-model">
         <div class="row g-3">
           <div class="col-md-6">
-            <div class="card p-3 h-100">
+            <div class="card p-3 h-100 shadow-sm">
               <h5>Model &amp; Safety Architecture</h5>
               <ul class="small">
-                <li><strong>Features:</strong> Past-only lags (1, 7, 14, 28) &amp; shifted rolling averages (7, 28).</li>
-                <li><strong>Split:</strong> Chronological train / 28-day validation / 28-day test with automated leak tests.</li>
-                <li><strong>Model:</strong> Global XGBoost quantile regressors (<code>P10</code>, <code>P50</code>, <code>P90</code>).</li>
-                <li><strong>Guardrails:</strong> Read-only agent tools, RAG citations, qty cap (&le; 500), and prompt-injection tests.</li>
+                <li><strong>Dataset:</strong> 730 days Walmart M5 (<code>CA_1</code>, <code>CA_2</code>, 201 SKUs) + seeded ERP &amp; 5% anomalies.</li>
+                <li><strong>Features:</strong> 14 past-only lags (1, 7, 14, 28), shifted rolling stats (7, 28), price, SNAP, calendar.</li>
+                <li><strong>Split &amp; Metric:</strong> Chronological 28-day val / 28-day test (leak-tested) evaluated with WAPE, MAE, Bias.</li>
+                <li><strong>Model:</strong> Global XGBoost quantile regressors (<code>P10</code>, <code>P50</code>, <code>P90</code>) preventing crossing.</li>
+                <li><strong>Guardrails:</strong> Read-only agent tools, RAG citations, qty cap (&le; 500), prompt-injection defense.</li>
               </ul>
             </div>
           </div>
           <div class="col-md-6">
-            <div class="card p-3 h-100">
+            <div class="card p-3 h-100 shadow-sm">
               <h5>Global Feature Importance (SHAP)</h5>
-              <img src="/images/06_shap_importance.png" alt="SHAP Feature Importance" class="img-fluid rounded border" onerror="this.alt='Run train_forecast.py to generate SHAP chart';" />
+              <img src="/images/06_shap_importance.png" alt="SHAP Feature Importance" class="img-fluid rounded border" />
             </div>
           </div>
         </div>
@@ -182,29 +243,92 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    let chart, selectedSku = null, selectedLoc = null;
+    let forecastChart, typeChart, sevChart;
+    let allRisks = [], selectedSku = null, selectedLoc = "CA_1";
 
-    async function refreshSummary() {
-      const s = await fetch("/dashboard/summary").then(r => r.json());
-      document.getElementById("kpiSkus").textContent = s.total_skus;
-      document.getElementById("kpiRisks").textContent = s.total_risks;
-      document.getElementById("kpiHigh").textContent = s.high_risks;
-      document.getElementById("kpiPending").textContent = s.pending_approvals;
+    function switchTab(target) {
+      new bootstrap.Tab(document.querySelector(`[data-bs-target="${target}"]`)).show();
     }
 
-    async function loadRisks() {
+    async function initDashboard() {
+      const [summary, skus, risks] = await Promise.all([
+        fetch("/dashboard/summary").then(r => r.json()),
+        fetch("/skus?limit=500").then(r => r.json()),
+        fetch("/risks?limit=500").then(r => r.json())
+      ]);
+
+      document.getElementById("kpiSkus").textContent = summary.total_skus;
+      document.getElementById("kpiRisks").textContent = summary.total_risks;
+      document.getElementById("kpiHigh").textContent = summary.high_risks;
+      document.getElementById("kpiPending").textContent = summary.pending_approvals;
+
+      allRisks = risks;
+      renderOverviewCharts(risks);
+      populateSkuPicker(skus);
+      renderRisksTable();
+      loadApprovals();
+    }
+
+    function renderOverviewCharts(risks) {
+      const typeCounts = {};
+      const sevCounts = { HIGH: 0, MEDIUM: 0, LOW: 0 };
+      for (const r of risks) {
+        typeCounts[r.risk_type] = (typeCounts[r.risk_type] || 0) + 1;
+        sevCounts[r.severity] = (sevCounts[r.severity] || 0) + 1;
+      }
+
+      if (typeChart) typeChart.destroy();
+      typeChart = new Chart(document.getElementById("typeChart"), {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(typeCounts),
+          datasets: [{ data: Object.values(typeCounts), backgroundColor: ["#dc3545", "#0d6efd", "#ffc107", "#6f42c1"] }]
+        },
+        options: { plugins: { legend: { position: "bottom" } } }
+      });
+
+      if (sevChart) sevChart.destroy();
+      sevChart = new Chart(document.getElementById("sevChart"), {
+        type: "bar",
+        data: {
+          labels: ["HIGH", "MEDIUM", "LOW"],
+          datasets: [{ label: "Alerts", data: [sevCounts.HIGH, sevCounts.MEDIUM, sevCounts.LOW], backgroundColor: ["#dc3545", "#ffc107", "#6c757d"] }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+    }
+
+    function populateSkuPicker(skus) {
+      const picker = document.getElementById("skuPicker");
+      picker.innerHTML = `<option value="">Pick a SKU...</option>` +
+        skus.map(s => `<option value="${s.sku_id}">${s.sku_id} (${s.category})</option>`).join("");
+    }
+
+    function renderRisksTable() {
       const sev = document.getElementById("sevFilter").value;
       const typ = document.getElementById("typeFilter").value;
+      const search = document.getElementById("skuSearch").value.trim().toUpperCase();
       const pct = Number(document.getElementById("leadSlider").value);
       document.getElementById("leadPctLabel").textContent = `+${pct}%`;
 
-      const params = new URLSearchParams();
-      if (sev) params.set("severity", sev);
-      if (typ) params.set("risk_type", typ);
-      const risks = await fetch(`/risks?${params}`).then(r => r.json());
+      const filtered = allRisks.filter(r =>
+        (!sev || r.severity === sev) &&
+        (!typ || r.risk_type === typ) &&
+        (!search || r.sku_id.toUpperCase().includes(search))
+      );
 
-      document.getElementById("riskTable").innerHTML = risks.map(r => {
-        const stressed = Math.min(100, (r.risk_score * (1 + pct / 100)).toFixed(1));
+      document.getElementById("riskCountLabel").textContent =
+        `Showing ${filtered.length} of ${allRisks.length} active risks`;
+
+      const tbody = document.getElementById("riskTable");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No risk alerts match your current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 200).map(r => {
+        const stressApplies = r.risk_type === "STOCKOUT" || r.risk_type === "SUPPLIER_RISK";
+        const stressed = stressApplies ? Math.min(100, (r.risk_score * (1 + pct / 100))).toFixed(1) : r.risk_score;
         return `<tr>
           <td><code>${r.sku_id}</code></td>
           <td>${r.location_id}</td>
@@ -218,17 +342,29 @@
     }
 
     async function inspectSku(sku, loc) {
-      selectedSku = sku; selectedLoc = loc;
+      if (!sku) return;
+      selectedSku = sku;
+      selectedLoc = loc;
+      document.getElementById("skuPicker").value = sku;
+      document.getElementById("locPicker").value = loc;
       document.getElementById("draftBtn").disabled = false;
-      new bootstrap.Tab(document.querySelector('[data-bs-target="#tab-product"]')).show();
+      document.getElementById("chartTitle").textContent = `${sku} (${loc}) — Forecast Band vs Actual`;
+      document.getElementById("chartStatus").textContent = "Loading forecast and risk evidence...";
+      switchTab("#tab-product");
+
+      renderEvidence(sku, loc);
 
       const res = await fetch(`/forecasts/${sku}?location_id=${loc}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        document.getElementById("chartStatus").textContent = "No 28-day test forecast available for this SKU-store.";
+        if (forecastChart) forecastChart.destroy();
+        return;
+      }
       const rows = await res.json();
-      document.getElementById("chartTitle").textContent = `${sku} (${loc}) — Forecast Band vs Actual`;
+      document.getElementById("chartStatus").textContent = "";
 
-      if (chart) chart.destroy();
-      chart = new Chart(document.getElementById("forecastChart"), {
+      if (forecastChart) forecastChart.destroy();
+      forecastChart = new Chart(document.getElementById("forecastChart"), {
         type: "line",
         data: {
           labels: rows.map(r => r.date),
@@ -242,6 +378,22 @@
       });
     }
 
+    function renderEvidence(sku, loc) {
+      const matches = allRisks.filter(r => r.sku_id === sku && r.location_id === loc);
+      const box = document.getElementById("evidenceBox");
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="col-12 text-muted">No active risk alerts flagged for ${sku} at ${loc}.</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(m => {
+        const kv = Object.entries(m.evidence || {}).map(([k, v]) => `<code>${k}</code>: <strong>${v}</strong>`).join(" &bull; ");
+        return `<div class="col-12 border rounded p-2 bg-white">
+          <span class="badge bg-${m.severity === 'HIGH' ? 'danger' : 'warning text-dark'} me-2">${m.risk_type} (${m.risk_score})</span>
+          ${kv}
+        </div>`;
+      }).join("");
+    }
+
     async function draftRecommendation() {
       const key = document.getElementById("apiKeyInput").value || "dev-key";
       const res = await fetch("/agent/draft", {
@@ -251,33 +403,36 @@
       });
       if (!res.ok) { alert("Draft failed: check X-API-Key"); return; }
       await loadApprovals();
-      await refreshSummary();
-      new bootstrap.Tab(document.querySelector('[data-bs-target="#tab-approvals"]')).show();
+      const s = await fetch("/dashboard/summary").then(r => r.json());
+      document.getElementById("kpiPending").textContent = s.pending_approvals;
+      switchTab("#tab-approvals");
     }
 
     async function reviewRec(recId, action) {
       const key = document.getElementById("apiKeyInput").value || "dev-key";
-      await fetch(`/recommendations/${recId}/${action}`, {
+      const res = await fetch(`/recommendations/${recId}/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-API-Key": key },
         body: JSON.stringify({ reviewer: "manager" })
       });
+      if (!res.ok) { alert("Action failed: enter valid X-API-Key in Product Detail tab."); return; }
       await loadApprovals();
-      await refreshSummary();
+      const s = await fetch("/dashboard/summary").then(r => r.json());
+      document.getElementById("kpiPending").textContent = s.pending_approvals;
     }
 
     async function loadApprovals() {
       const recs = await fetch("/recommendations").then(r => r.json());
       const box = document.getElementById("approvalList");
       if (recs.length === 0) {
-        box.innerHTML = `<div class="text-muted small">No AI drafts yet. Inspect a SKU in Product Detail and click Draft AI Recommendation.</div>`;
+        box.innerHTML = `<div class="text-muted small">No AI drafts yet. Inspect a SKU and click Draft AI Recommendation.</div>`;
         return;
       }
       box.innerHTML = recs.map(r => `
         <div class="border rounded p-3 bg-white">
-          <div class="d-flex justify-content-between">
-            <strong>#${r.rec_id} ${r.sku_id} (${r.location_id}) — ${r.action_type} ${r.recommended_qty} units (${r.supplier_id})</strong>
-            <span class="badge bg-${r.status === 'APPROVED' ? 'success' : r.status === 'REJECTED' ? 'danger' : 'warning text-dark'}">${r.status}</span>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <strong>#${r.rec_id} ${r.sku_id} (${r.location_id}) &mdash; ${r.action_type} ${r.recommended_qty} units (${r.supplier_id})</strong>
+            <span class="badge flex-shrink-0 bg-${r.status === 'APPROVED' ? 'success' : r.status === 'REJECTED' ? 'danger' : 'warning text-dark'}">${r.status}</span>
           </div>
           <p class="small my-2">${r.reason}</p>
           <div class="small text-muted mb-2">Citations: ${(r.citations || []).join(", ") || "None"}</div>
@@ -289,14 +444,45 @@
       `).join("");
     }
 
-    document.getElementById("leadSlider").addEventListener("input", loadRisks);
-    document.getElementById("sevFilter").addEventListener("change", loadRisks);
-    document.getElementById("typeFilter").addEventListener("change", loadRisks);
-    document.getElementById("draftBtn").addEventListener("click", draftRecommendation);
+    function quickAsk(text) {
+      document.getElementById("chatInput").value = text;
+      sendChat();
+    }
 
-    refreshSummary();
-    loadRisks();
-    loadApprovals();
+    async function sendChat() {
+      const input = document.getElementById("chatInput");
+      const box = document.getElementById("chatBox");
+      const loc = document.getElementById("chatLoc").value;
+      const q = input.value.trim();
+      if (!q) return;
+
+      box.innerHTML += `<div class="mb-2"><strong>You:</strong> ${q}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+
+      const res = await fetch("/agent/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, location_id: loc })
+      });
+      const data = await res.json();
+      const cites = (data.citations || []).length
+        ? `<div class="text-muted small mt-1">Sources: ${data.citations.join(", ")}</div>`
+        : "";
+      box.innerHTML += `<div class="mb-3 p-2 bg-light rounded border"><strong>AI Copilot:</strong> ${data.answer}${cites}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("leadSlider").addEventListener("input", renderRisksTable);
+    document.getElementById("sevFilter").addEventListener("change", renderRisksTable);
+    document.getElementById("typeFilter").addEventListener("change", renderRisksTable);
+    document.getElementById("skuSearch").addEventListener("input", renderRisksTable);
+    document.getElementById("skuPicker").addEventListener("change", e => inspectSku(e.target.value, document.getElementById("locPicker").value));
+    document.getElementById("locPicker").addEventListener("change", e => inspectSku(document.getElementById("skuPicker").value, e.target.value));
+    document.getElementById("draftBtn").addEventListener("click", draftRecommendation);
+    document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+
+    initDashboard();
   </script>
 </body>
 </html>
